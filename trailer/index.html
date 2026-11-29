@@ -71,10 +71,30 @@
 <main>
   <span class="name">Knetie</span>
   <h1>Backen mit Sauerteig</h1>
-  <video controls playsinline preload="metadata" poster="vorschau.jpg">
+  <video id="trailer" controls preload="metadata" poster="vorschau.jpg">
     <source src="knetie-trailer.mp4" type="video/mp4">
     <a href="knetie-trailer.mp4">Trailer als MP4-Datei öffnen</a>
   </video>
+  <script>
+    // On the iPhone the video opens full screen by itself (no playsinline).
+    // Elsewhere ask for full screen when playback starts after a tap, and turn
+    // a phone to landscape where the browser allows it.
+    (function () {
+      var video = document.getElementById("trailer");
+      if (!video.requestFullscreen) return;
+      video.addEventListener("play", function () {
+        if (document.fullscreenElement) return;
+        video.requestFullscreen().then(function () {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(function () {});
+          }
+        }).catch(function () {});
+      });
+      video.addEventListener("ended", function () {
+        if (document.fullscreenElement === video) document.exitFullscreen().catch(function () {});
+      });
+    })();
+  </script>
   <p>
     Knetie plant dein Sauerteigbrot rückwärts vom Anschnitt, führt dich
     Schritt für Schritt durch den Backtag und kümmert sich um deinen Starter.
